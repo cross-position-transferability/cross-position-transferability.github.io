@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="We introduce cross-position transferability for a mechanistic understanding of repeated-data overfitting, supported by theoretical justification, empirical interventions, and analyses of KD and Rho-1 pre-training.">
+<title>Cross-Position Transferability — Understanding Repeated-Data Overfitting</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="vendor/katex/katex.min.css"><link rel="stylesheet" href="style.css"><script src="vendor/katex/katex.min.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#overview">Skip to content</a>
+<header><nav aria-label="Sections"><a href="#overview" class="active">Overview</a><a href="#cpt">CPT</a><a href="#theory">Theoretical justification</a><a href="#intervention">Empirical intervention</a><a href="#existing-methods">Understanding established methods</a></nav></header>
+<main>
+<section class="hero content" id="overview" aria-labelledby="title">
+<p class="project-status">Work in progress</p>
+<h1 id="title">Understanding Overfitting in<br class="desktop"> Repeated-Data Pre-training<br><span>Through Cross-Position Transferability</span></h1>
+<div class="paper-authorship">
+<ul class="author-list" aria-label="Authors">
+<li>Yifan Sun<sup>*</sup></li><li>Sirui Chen<sup>*</sup></li><li>Tianbai Yu<sup>*</sup></li><li>Huan Zhang</li>
+</ul>
+<p class="author-affiliation">University of Illinois Urbana-Champaign</p>
+<p class="contribution-note">* Equal contribution</p>
+</div>
+<div class="project-resources" aria-label="Research resources, coming soon">
+<div class="resource-placeholder" aria-label="arXiv: coming soon"><img src="icons/arxiv.svg" width="20" height="20" alt=""><div><span class="resource-name">arXiv</span><span class="resource-status">Coming soon</span></div></div>
+<div class="resource-placeholder" aria-label="GitHub: coming soon"><img src="icons/github.svg" width="20" height="20" alt=""><div><span class="resource-name">GitHub</span><span class="resource-status">Coming soon</span></div></div>
+</div>
+<p class="lead">Why does repeated training on the same data lead to overfitting?</p>
+<p class="intro">Repeated training on the same finite corpus can exacerbate <strong>overfitting</strong>, causing validation performance to deteriorate while training loss continues to decrease. To advance a <strong>mechanistic understanding of repeated-data overfitting</strong>, we introduce <span aria-hidden="true">🔍</span> <strong>cross-position transferability (CPT)</strong>: a position-level measure of target consistency across similar contexts.</p>
+<div class="roadmap-heading">Three complementary lines of evidence:</div>
+<div class="roadmap">
+<a class="road theory-road" href="#theory"><h2>Theoretical justification</h2><p>We derive a theoretical upper bound on overfitting in terms of cross-position transferability.</p></a>
+<a class="road intervention-road" href="#intervention"><h2>Empirical intervention</h2><p>Through target mixing and position reweighting, we demonstrate that manipulating CPT can substantially influence the severity of overfitting.</p></a>
+<a class="road methods-road" href="#existing-methods"><h2>Understanding established methods</h2><p>We use CPT to explain the overfitting behavior of knowledge distillation pre-training and Rho-1 pre-training.</p></a>
+</div>
+</section>
+<section id="overfitting" class="content section" aria-labelledby="overfitting-heading">
+<h2 id="overfitting-heading">Overfitting in data-constrained pre-training</h2>
+<p>As computational resources devoted to language model pre-training continue to grow, high-quality training data remains finite, motivating repeated passes over the same corpus. We quantify <strong>overfitting severity (OF)</strong> as the increase in validation loss relative to its minimum during training:</p>
+<div class="of-definition"><div class="typeset-equation" data-tex="\mathrm{OF}(E)=L_{\mathrm{val}}^{(E)}-\min_{1\leq e\leq E}L_{\mathrm{val}}^{(e)}"></div></div>
+</section>
+<section id="cpt" class="content section" aria-labelledby="cpt-heading">
+<h2 id="cpt-heading">Introducing cross-position transferability (CPT)</h2>
+<p>We propose CPT as a mechanistic perspective on repeated-data overfitting, motivated by a question: <strong>can the training target at one position be predicted from the targets at other positions with similar contexts?</strong> If so, the supervision reflects patterns shared across positions that may generalize beyond the limited training corpus.</p>
+<div class="definition">
+<div><h3>Definition of CPT</h3><p>Let <span class="inline-math" data-inline data-tex="q_i"></span> be the target distribution over next tokens at position <span class="inline-math" data-inline data-tex="i"></span>, and <span class="inline-math" data-inline data-tex="\mathcal N_K(i)"></span> the set of its <span class="inline-math" data-inline data-tex="K"></span> nearest neighboring positions in context representation space. The <strong>common target distribution</strong> <span class="inline-math" data-inline data-tex="q_i^{\mathrm{common}}"></span> averages the target distributions <span class="inline-math" data-inline data-tex="q_j"></span> of these neighbors. We define <strong>CPT</strong> <span class="inline-math" data-inline data-tex="S_i"></span> as the similarity between <span class="inline-math" data-inline data-tex="q_i"></span> and <span class="inline-math" data-inline data-tex="q_i^{\mathrm{common}}"></span>, using one minus total variation distance by default.</p></div>
+<div class="equations"><div class="typeset-equation" data-tex="q_i^{\mathrm{common}}=\frac{1}{K}\sum_{j\in\mathcal N_K(i)}q_j"></div><div class="typeset-equation" data-tex="S_i=1-D_{\mathrm{TV}}\!\left(q_i,q_i^{\mathrm{common}}\right)"></div></div></div>
+<div class="intuition" aria-labelledby="demo-title">
+<div class="demo-heading"><div><p class="eyebrow">Interactive intuition</p><h3 id="demo-title">How consistent are neighboring targets with the current target?</h3></div><button id="reset" class="quiet" type="button">Reset</button></div>
+<div class="current-target" aria-label="The current position's target is fixed at A."><div class="target-identity"><span class="target-label">Current position</span><div class="target-value"><strong>Target =</strong><span class="fixed-token">A</span></div></div><p>CPT compares the one-hot target distribution for <strong>A</strong> with the average target distribution of neighboring contexts.</p></div>
+<p class="demo-instruction">Click a neighboring target to cycle through A, B, C, and D.</p>
+<div class="toy-grid">
+<div class="neighbors"><h4>Targets from separate, similar contexts</h4><div class="neighbor-buttons"><div><span class="context-label">Similar<br>context</span><button type="button" class="neighbor a" data-index="0" aria-label="Context 1 target A. Click to change to B.">A</button></div><div><span class="context-label">Similar<br>context</span><button type="button" class="neighbor a" data-index="1" aria-label="Context 2 target A. Click to change to B.">A</button></div><div><span class="context-label">Similar<br>context</span><button type="button" class="neighbor b" data-index="2" aria-label="Context 3 target B. Click to change to C.">B</button></div><div><span class="context-label">Similar<br>context</span><button type="button" class="neighbor c" data-index="3" aria-label="Context 4 target C. Click to change to D.">C</button></div></div></div>
+<div class="common-target"><h4>Common target distribution</h4><div class="distribution" aria-label="Probability of A is 50 percent, B 25 percent, C 25 percent, D zero percent."><div class="dist-column"><span class="prob">50%</span><div class="bar-space"><i class="dist-bar a" style="height:50%"></i></div><span>A</span></div><div class="dist-column"><span class="prob">25%</span><div class="bar-space"><i class="dist-bar b" style="height:25%"></i></div><span>B</span></div><div class="dist-column"><span class="prob">25%</span><div class="bar-space"><i class="dist-bar c" style="height:25%"></i></div><span>C</span></div><div class="dist-column"><span class="prob">0%</span><div class="bar-space"><i class="dist-bar d" style="height:0%"></i></div><span>D</span></div></div></div>
+<div class="score" aria-live="polite"><h4>CPT at this position</h4><output id="score">0.50</output><p id="score-text">2 of 4 neighbors share target A.</p><span>Higher consistency,<br> higher transferability.</span></div>
+</div>
+</div>
+<p class="insight"><span aria-hidden="true">💡</span> <strong>The intuition:</strong> when similar contexts have consistent targets (high CPT), learning from such positions can help the model capture patterns shared across contexts. In contrast, repeatedly fitting positions with low CPT may encourage memorization of position-specific details that do not generalize beyond the training corpus, thereby exacerbating overfitting.</p>
+</section>
+<section id="theory" class="content section" aria-labelledby="theory-heading">
+<h2 id="theory-heading">Theoretical justification</h2>
+<p>Fitting conflicting targets at similar contexts requires predictions to change sharply between nearby representations. We establish a theoretical upper bound that connects this target inconsistency to overfitting.</p>
+<div class="theorem theorem-focused">
+<p class="eyebrow">Theorem 3.1 (informal)</p>
+<h3>Cross-position transferability theoretically bounds overfitting.</h3>
+<p class="theorem-condition">Let <span class="inline-math" data-inline data-tex="\lambda"></span> denote the <strong>weight-decay strength</strong>. Under technical assumptions, the following bound holds with high probability at every training epoch <span class="inline-math" data-inline data-tex="E"></span>:</p>
+<div class="theorem-math">
+<div class="typeset-equation of-bound" data-tex="\mathrm{OF}(E)\leq\widetilde{\mathcal O}\!\left(\frac{B_\lambda+\log|V|}{\sqrt N}\right)"></div>
+<div class="typeset-equation expanded-bound wide-bound" data-tex="B_\lambda^2=\textcolor{#2859cf}{\underbrace{\frac{2}{\lambda}(1-\bar S)\log(K+1)}_{\text{transferability}}}+\underbrace{\frac{2}{\lambda}\mathcal C}_{\text{calibration}}+C_\lambda"></div>
+<div class="typeset-equation expanded-bound narrow-bound" data-tex="\begin{aligned}B_\lambda^2&amp;=\textcolor{#2859cf}{\underbrace{\frac{2}{\lambda}(1-\bar S)\log(K+1)}_{\text{transferability}}}\\&amp;\quad+\underbrace{\frac{2}{\lambda}\mathcal C}_{\text{calibration}}+C_\lambda\end{aligned}"></div>
+</div>
+<p class="average-notation"><span class="inline-math" data-inline data-tex="\textcolor{#2859cf}{\bar S}"></span> is the average CPT across training positions.</p>
+<p class="theorem-reading"><strong>Interpretation:</strong> <strong>Higher CPT reduces the blue transferability term in the overfitting bound.</strong></p>
+<p class="calibration-note"><strong>Calibration is a data-dependent residual.</strong> For given training targets, <span class="inline-math" data-inline data-tex="\mathcal C"></span> measures the mismatch between each group’s average target and the true next-token distribution.</p>
+<details><summary>Other symbols</summary><p class="bound-symbols"><span class="inline-math" data-inline data-tex="N"></span>: number of training tokens; <span class="inline-math" data-inline data-tex="K"></span>: neighborhood size; <span class="inline-math" data-inline data-tex="|V|"></span>: vocabulary size; <span class="inline-math" data-inline data-tex="C_\lambda"></span>: a term independent of the training targets.</p></details>
+</div>
+</section>
+<section id="intervention" class="content section" aria-labelledby="intervention-heading">
+<h2 id="intervention-heading">Empirical intervention</h2>
+<p>We conduct two complementary controlled interventions to investigate whether manipulating CPT can <strong>causally affect overfitting</strong> in repeated-data pre-training: <strong>target mixing</strong> and <strong>position reweighting</strong>.</p><p>We train Llama and Qwen models at 500M and 1B parameters from scratch on a fixed DCLM corpus for 40 epochs. Different methods share the same initialization seed, training-data order, and optimization configuration.</p>
+<article class="experiment"><h3><span class="intervention-symbol" aria-hidden="true">🧪</span> Target mixing</h3><p>Our first intervention directly modifies training targets to increase their consistency across similar contexts. We interpolate each original target with its common target, where <i>α</i> controls the mixing strength:</p><div class="typeset-equation inline-equation" data-tex="\widetilde q_i=(1-\alpha)q_i+\alpha q_i^{\mathrm{common}}"></div>
+<figure><button type="button" class="figure-button" data-figure="figures/target-mixing.svg" aria-label="Enlarge the target mixing training curves"><img src="figures/target-mixing.svg" width="974" height="290" alt="Original paper plots: validation loss over 40 epochs for Llama 500M, Llama 1B, Qwen 500M, and Qwen 1B. The blue target-mixing curves have a much smaller late-training increase than the gray standard-pre-training curves."></button><figcaption>Validation cross-entropy loss over 40 epochs under standard pre-training and target mixing (20%). Vertical bars indicate OF, measured from the minimum to the final validation loss.</figcaption></figure>
+<ul class="findings">
+<li><strong>Standard repeated-data pre-training exhibits severe overfitting.</strong> Validation loss initially decreases, then rises sharply as training continues.</li>
+<li><strong>Target mixing consistently reduces overfitting.</strong> Across both model families and sizes, OF is substantially lower than under standard pre-training.</li>
+<li><strong>Stronger mixing further reduces overfitting.</strong> Increasing the mixing strength from 20% to 40% further reduces OF.</li>
+</ul>
+<aside class="takeaway-box"><p><span aria-hidden="true">🧪</span> <strong>Takeaway:</strong> Mixing training targets with their common targets consistently reduces repeated-data overfitting, with stronger target mixing further reducing overfitting.</p></aside>
+</article>
+<article class="experiment"><h3><span class="intervention-symbol" aria-hidden="true">⚖️</span> Position reweighting</h3><p>Our second intervention uses <strong>High-Transferability (High-T) upweighting</strong>: assigning greater training weights to positions with higher CPT, <strong>without modifying their targets</strong>.</p>
+<figure><button type="button" class="figure-button" data-figure="figures/reweighting.svg" aria-label="Enlarge the position reweighting experiments"><img src="figures/reweighting.svg" width="976" height="314" loading="lazy" alt="Original controlled experiments. High-transferability upweighting reduces overfitting; low-transferability upweighting increases it. Stronger High-T weighting reduces overfitting further and outperforms shuffled weights."></button><figcaption>Effects of position reweighting on OF: reweighting direction (left), reweighting strength (middle), and shuffled control (right). Lower OF is better.</figcaption></figure>
+<ul class="findings">
+<li><strong>The effect is bidirectional.</strong> High-T upweighting reduces overfitting, whereas Low-Transferability (Low-T) upweighting increases it relative to uniform weighting.</li>
+<li><strong>Stronger High-T upweighting further reduces overfitting.</strong> A smaller effective sample size (ESS) ratio means more concentrated weights and yields lower OF.</li>
+<li><strong>The effect of High-T upweighting is not merely due to non-uniform weighting.</strong> Shuffling weights within each target-token group preserves the weight distribution and effective sample size (ESS) ratio. However, the shuffled control yields higher OF than High-T upweighting.</li>
+</ul>
+<aside class="takeaway-box"><p><span aria-hidden="true">⚖️</span> <strong>Takeaway:</strong> Emphasizing high-transferability positions reduces repeated-data overfitting, even without modifying training targets. The bidirectional effects, strength-dependent improvements, and shuffled controls support the proposed mechanistic connection between CPT and overfitting.</p></aside>
+</article>
+</section>
+<section id="existing-methods" class="content section" aria-labelledby="methods-heading">
+<h2 id="methods-heading">Understanding established methods</h2>
+<p>We extend our CPT-based perspective to two independently developed methods: <strong>knowledge distillation (KD) pre-training</strong> and <strong>Rho-1 pre-training</strong>.</p>
+<div class="method-explanations">
+<article class="method"><h3>Knowledge distillation (KD) pre-training</h3><p>KD trains a student using the output distributions of a pretrained teacher instead of one-hot targets.</p>
+<p class="method-intuition"><strong>Theoretical Intuition.</strong> Even when similar contexts share similar underlying next-token distributions, their one-hot targets can differ due to sampling randomness. By approximating the underlying distributions rather than relying on individual sampled tokens, KD can better preserve target consistency across similar contexts, leading to higher cross-position transferability.</p>
+<h4 class="method-evidence">Empirical validation</h4>
+<figure><button type="button" class="figure-button" data-figure="figures/kd-transferability.svg" aria-label="Enlarge the KD transferability distributions"><img src="figures/kd-transferability.svg" width="470" height="208" loading="lazy" alt="Original distributions for 250M and 500M unique tokens: teacher targets have substantially higher cross-position transferability than standard one-hot targets."></button><figcaption>Distributions of CPT for one-hot and KD targets. Mean transferability scores are annotated in each panel.</figcaption></figure>
+<ul class="findings compact"><li><strong>KD targets have higher CPT.</strong> Their mean transferability is substantially higher than that of one-hot targets.</li></ul>
+</article>
+<article class="method"><h3>Rho-1 pre-training</h3><p>Rho-1 selects training positions by their excess loss: the current model’s loss minus a frozen reference model’s loss.</p>
+<p class="method-intuition"><strong>Theoretical Intuition.</strong> A well-trained reference model tends to capture patterns shared across similar contexts and thus incurs lower losses at high-transferability positions. Among positions with comparable losses under the current model, Rho-1 favors those with lower reference losses. This suggests that Rho-1 preferentially selects positions with higher cross-position transferability.</p>
+<h4 class="method-evidence">Empirical validation</h4>
+<figure><button type="button" class="figure-button" data-figure="figures/rho-transferability.svg" aria-label="Enlarge the Rho-1 selected-position transferability plots"><img src="figures/rho-transferability.svg" width="474" height="466" loading="lazy" alt="Original plots across six settings: Rho-1 selects positions with higher mean transferability than controlled random selection throughout training."></button><figcaption>Mean CPT of positions selected by Rho-1 and controlled random selection across six settings. Shading denotes 95% confidence intervals.</figcaption></figure>
+<ul class="findings compact"><li><strong>Rho-1 consistently selects higher-CPT positions than controlled random selection throughout training.</strong></li></ul>
+</article>
+</div>
+<article class="experiment result"><h3>KD and Rho-1 pre-training substantially reduce overfitting</h3>
+<p class="hypothesis"><span aria-hidden="true">💭</span> <strong>Hypothesis: Building on our theoretical connection between cross-position transferability and overfitting, we hypothesize that both KD and Rho-1 can mitigate repeated-data overfitting.</strong></p><p>We compare standard, KD, and Rho-1 pre-training on Qwen 250M and 500M models across three data budgets.</p>
+<figure><button type="button" class="figure-button" data-figure="figures/kd-rho-overfitting.svg" aria-label="Enlarge the KD and Rho-1 validation-loss curves"><img src="figures/kd-rho-overfitting.svg" width="976" height="386" loading="lazy" alt="Original validation-loss curves for Qwen 250M and 500M across three data budgets. Gray standard pre-training curves rise in later epochs; blue KD and red Rho-1 curves show substantially less overfitting."></button></figure>
+<ul class="findings"><li><strong>Standard pre-training overfits across all six settings.</strong> Validation loss decreases initially and then increases during later training.</li><li><strong>KD and Rho-1 pre-training exhibit little to no repeated-data overfitting.</strong> Validation loss continues to decrease or remains nearly stable during later training.</li></ul>
+</article>
+</section>
+<section class="content conclusion"><h2><span aria-hidden="true">🎯</span> Takeaway</h2><p>Through theoretical analysis and controlled empirical interventions, we demonstrate that <strong>CPT can substantially influence overfitting in repeated-data pre-training</strong>. We further use this perspective to understand knowledge distillation and Rho-1 pre-training. <span class="closing-note"><span aria-hidden="true">🧭</span> Together, these findings point to CPT as a useful mechanistic perspective for understanding repeated-data overfitting.</span></p></section>
+</main>
+<footer><p>Understanding Overfitting in Repeated-Data Pre-training Through Cross-Position Transferability</p><a href="#overview">Back to top</a></footer>
+<dialog id="figure-dialog" aria-labelledby="figure-title"><div class="dialog-header"><h2 id="figure-title">Figure detail</h2><div class="zoom-controls"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><output id="zoom-level">100%</output><button id="zoom-in" type="button" aria-label="Zoom in">+</button><button id="close-figure" type="button">Close</button></div></div><div class="figure-viewport"><img id="enlarged-figure" alt=""></div><p id="figure-description"></p></dialog>
+</body></html>
