@@ -44,3 +44,5 @@ nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav
 
 /* Section cues, a hypothesis before the experiment, and a separate closing line. */
 .intervention-symbol{font-size:1.05em;margin-right:5px}.experiment p.hypothesis{font-size:.96rem;line-height:1.8;color:#3f526e;margin:14px 0 18px}.hypothesis>span{margin-right:5px}.hypothesis strong{font-weight:550}.conclusion .closing-note{display:block;margin-top:17px}.closing-note>span{margin-right:5px}
+
+.conclusion .paper-announcement{margin:22px 0 0;padding:0;border:0;background:none;color:#425671;text-align:center;font-size:1rem;font-weight:550;line-height:1.8}.paper-announcement>span{margin-right:5px}
