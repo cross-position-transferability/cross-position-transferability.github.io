@@ -115,7 +115,7 @@
 </article>
 </div>
 <article class="experiment result"><h3>KD and Rho-1 pre-training substantially reduce overfitting</h3>
-<p class="hypothesis"><span aria-hidden="true">💭</span> <strong>Hypothesis: Building on our theoretical connection between cross-position transferability and overfitting, we hypothesize that both KD and Rho-1 can mitigate repeated-data overfitting.</strong></p><p>We compare standard, KD, and Rho-1 pre-training on Qwen 250M and 500M models across three data budgets.</p>
+<p class="hypothesis"><span aria-hidden="true">💭</span> <strong>Building on our theoretical connection between cross-position transferability and overfitting, we hypothesize that both KD and Rho-1 can mitigate repeated-data overfitting.</strong></p><p>We compare standard, KD, and Rho-1 pre-training on Qwen 250M and 500M models across three data budgets.</p>
 <figure><button type="button" class="figure-button" data-figure="figures/kd-rho-overfitting.svg" aria-label="Enlarge the KD and Rho-1 validation-loss curves"><img src="figures/kd-rho-overfitting.svg" width="976" height="386" loading="lazy" alt="Original validation-loss curves for Qwen 250M and 500M across three data budgets. Gray standard pre-training curves rise in later epochs; blue KD and red Rho-1 curves show substantially less overfitting."></button></figure>
 <ul class="findings"><li><strong>Standard pre-training overfits across all six settings.</strong> Validation loss decreases initially and then increases during later training.</li><li><strong>KD and Rho-1 pre-training exhibit little to no repeated-data overfitting.</strong> Validation loss continues to decrease or remains nearly stable during later training.</li></ul>
 </article>
